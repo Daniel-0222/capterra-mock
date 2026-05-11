@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Software - Capterra{% endblock %}
+{% block meta_description %}Compare software products side by side. See ratings, pricing, features, and more.{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li aria-current="page">Compare Software</li>
+            </ol>
+        </nav>
+
+        <div class="page-header">
+            <h1 class="page-title">Compare Software</h1>
+            <p class="page-subtitle">Compare features, pricing, and reviews side by side to find the best fit for your needs.</p>
+        </div>
+
+        {% if products and products|length > 1 %}
+        <!-- Comparison Table -->
+        <div class="compare-table-wrapper" role="region" aria-label="Software comparison table" tabindex="0">
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th class="compare-label-col" scope="col">
+                            <span class="sr-only">Feature</span>
+                        </th>
+                        {% for product in products %}
+                        <th class="compare-product-col" scope="col">
+                            <div class="compare-product-header">
+                                <div class="compare-product-logo">
+                                    {% if product.logo %}
+                                    <img src="{{ product.logo }}" alt="{{ product.name }} logo">
+                                    {% else %}
+                                    <div class="product-logo-placeholder">
+                                        <span>{{ product.name[0] }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <h2 class="compare-product-name">{{ product.name }}</h2>
+                                <span class="compare-product-vendor">by {{ product.vendor }}</span>
+                            </div>
+                        </th>
+                        {% endfor %}
+                        {% if products|length < 3 %}
+                        <th class="compare-product-col compare-add-col" scope="col">
+                            <div class="compare-add-product">
+                                <a href="{{ url_for('categories') }}" class="btn btn-outline">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> Add Product
+                                </a>
+                            </div>
+                        </th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Overall Rating -->
+                    <tr class="compare-row">
+                        <th scope="row" class="compare-label">
+                            <i class="fas fa-star" aria-hidden="true"></i> Overall Rating
+                        </th>
+                        {% for product in products %}
+                        <td class="compare-value">
+                            <div class="compare-rating">
+                                <span class="compare-rating-number">{{ product.avg_rating|round(1) }}</span>
+                                <div class="stars stars-sm" aria-label="Rating: {{ product.avg_rating }} out of 5">
+                                    {% for i in range(5) %}
+                                    <i class="fas fa-star {% if i < product.avg_rating|round(0, 'floor')|int %}star-filled{% else %}star-empty{% endif %}" aria-hidden="true"></i>
+                                    {% endfor %}
+                                </div>
+                                <span class="compare-review-count">({{ product.review_count }} reviews)</span>
+                            </div>
+                        </td>
+                        {% endfor %}
+                        {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                    </tr>
+
+                    <!-- Price -->
+                    <tr class="compare-row">
+                        <th scope="row" class="compare-label">
+                            <i class="fas fa-dollar-sign" aria-hidden="true"></i> Starting Price
+                        </th>
+                        {% for product in products %}
+                        <td class="compare-value">
+                            {% if product.starting_price %}
+                            <span class="compare-price">${{ product.starting_price }}/mo</span>
+                            {% else %}
+                            <span class="compare-na">Contact Vendor</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                        {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                    </tr>
+
+                    <!-- Pricing Model -->
+                    <tr class="compare-row">
+                        <th scope="row" class="compare-label">
+                            <i class="fas fa-tag" aria-hidden="true"></i> Pricing Model
+                        </th>
+                        {% for product in products %}
+                        <td class="compare-value">
+                            {{ product.pricing_model if product.pricing_model else 'N/A' }}
+                        </td>
+                        {% endfor %}
+                        {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                    </tr>
+
+                    <!-- Deployment -->
+                    <tr class="compare-row">
+                        <th scope="row" class="compare-label">
+                            <i class="fas fa-cloud" aria-hidden="true"></i> Deployment
+                        </th>
+                        {% for product in products %}
+                        <td class="compare-value">
+                            {{ product.deployment if product.deployment else 'N/A' }}
+                        </td>
+                        {% endfor %}
+                        {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                    </tr>
+
+                    <!-- Free Trial -->
+                    <tr class="compare-row">
+                        <th scope="row" class="compare-label">
+                            <i class="fas fa-flask" aria-hidden="true"></i> Free Trial
+                        </th>
+                        {% for product in products %}
+                        <td class="compare-value">
+                            {% if product.has_free_trial %}
+                            <span class="compare-yes"><i class="fas fa-check-circle" aria-hidden="true"></i> Yes</span>
+                            {% else %}
+                            <span class="compare-no"><i class="fas fa-times-circle" aria-hidden="true"></i> No</span>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                        {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                    </tr>
+
+                    <!-- Feature Comparisons -->
+                    {% if compare_features %}
+                        {% for feature in compare_features %}
+                        <tr class="compare-row">
+                            <th scope="row" class="compare-label">
+                                <i class="fas fa-check" aria-hidden="true"></i> {{ feature.name }}
+                            </th>
+                            {% for product in products %}
+                            <td class="compare-value">
+                                {% if feature.name in product.feature_list %}
+                                <span class="compare-yes"><i class="fas fa-check-circle" aria-hidden="true"></i> Yes</span>
+                                {% else %}
+                                <span class="compare-no"><i class="fas fa-times-circle" aria-hidden="true"></i> No</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        {% set default_features = ['API Access', 'Mobile App', 'Third-party Integrations', 'Reporting & Analytics', 'User Management', 'Data Import/Export', '24/7 Support', 'Custom Branding'] %}
+                        {% for feature in default_features %}
+                        <tr class="compare-row">
+                            <th scope="row" class="compare-label">
+                                <i class="fas fa-check" aria-hidden="true"></i> {{ feature }}
+                            </th>
+                            {% for product in products %}
+                            <td class="compare-value">
+                                {% if product.feature_list is defined and feature in product.feature_list %}
+                                <span class="compare-yes"><i class="fas fa-check-circle" aria-hidden="true"></i> Yes</span>
+                                {% else %}
+                                <span class="compare-na">--</span>
+                                {% endif %}
+                            </td>
+                            {% endfor %}
+                            {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                        </tr>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- View Full Profile Links -->
+                    <tr class="compare-row compare-actions-row">
+                        <th scope="row" class="compare-label">
+                            <span class="sr-only">Actions</span>
+                        </th>
+                        {% for product in products %}
+                        <td class="compare-value">
+                            <a href="{{ url_for('product', slug=product.slug) }}" class="btn btn-primary btn-block">View Full Profile</a>
+                        </td>
+                        {% endfor %}
+                        {% if products|length < 3 %}<td class="compare-value compare-empty-col"></td>{% endif %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- No Products Selected -->
+        <div class="compare-empty">
+            <div class="empty-state">
+                <i class="fas fa-columns empty-state-icon" aria-hidden="true"></i>
+                <h3>Select products to compare</h3>
+                <p>Browse our categories and use the compare checkboxes to select 2 or 3 products to compare side by side.</p>
+                <a href="{{ url_for('categories') }}" class="btn btn-primary">Browse Categories</a>
+            </div>
+
+            {% if products and products|length == 1 %}
+            <div class="compare-single-product">
+                <p>You have selected <strong>{{ products[0].name }}</strong>. Please select at least one more product to compare.</p>
+                {% if products[0].category %}
+                <a href="{{ url_for('category', slug=products[0].category.slug) }}" class="btn btn-outline">
+                    Browse {{ products[0].category.name }} to find another product
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

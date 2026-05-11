@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Write a Review - Capterra{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li aria-current="page">Write a Review</li>
+            </ol>
+        </nav>
+
+        <div class="page-header">
+            <h1 class="page-title">Write a Review</h1>
+            <p class="page-subtitle">Select a product to review. Your honest feedback helps others make better decisions.</p>
+        </div>
+
+        <div class="review-select-search">
+            <input type="text" id="product-search" placeholder="Search for a product..." class="form-input" aria-label="Search products">
+        </div>
+
+        <div class="product-select-grid" id="product-list">
+            {% for product in products %}
+            <a href="{{ url_for('write_review', product_slug=product.slug) }}" class="product-select-card" data-name="{{ product.name|lower }}">
+                <div class="product-logo-placeholder product-logo-sm">
+                    <span>{{ product.name[0] }}</span>
+                </div>
+                <div>
+                    <strong>{{ product.name }}</strong>
+                    <span class="product-card-vendor">by {{ product.vendor }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('product-search').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll('.product-select-card').forEach(function(card) {
+        const name = card.getAttribute('data-name');
+        card.style.display = name.includes(query) ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

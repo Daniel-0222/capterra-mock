@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results for "{{ query }}" - Capterra{% endblock %}
+{% block meta_description %}Search products for {{ query }} on Capterra. Compare software solutions and read verified reviews.{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <!-- Search Header -->
+        <div class="search-header">
+            <h1 class="search-title">Search Results</h1>
+            <form action="{{ url_for('search') }}" method="GET" class="search-form-inline" role="search" aria-label="Search software">
+                <div class="search-input-wrapper search-input-lg">
+                    <i class="fas fa-search search-icon" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ query }}"
+                        placeholder="Search software, categories..."
+                        aria-label="Search software and categories"
+                        autocomplete="off"
+                    >
+                    <button type="submit" class="search-btn">Search</button>
+                </div>
+            </form>
+            {% if query %}
+            <p class="search-products-summary">
+                <strong>{{ products|length if products else '0' }}</strong> products found for "<strong>{{ query }}</strong>"
+            </p>
+            {% endif %}
+        </div>
+
+        {% if query %}
+        <div class="category-layout">
+            <!-- Sidebar Filters -->
+            <aside class="filter-sidebar" aria-label="Filter products">
+                <form method="GET" action="{{ url_for('search') }}" class="filter-form">
+                    <input type="hidden" name="q" value="{{ query }}">
+                    <input type="hidden" name="sort" value="{{ request.args.get('sort', 'relevance') }}">
+
+                    <!-- Pricing Filter -->
+                    <fieldset class="filter-group">
+                        <legend class="filter-group-title">
+                            <button type="button" class="filter-toggle" aria-expanded="true">
+                                Pricing Model
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </legend>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" name="pricing" value="free" {% if 'free' in request.args.getlist('pricing') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">Free</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="pricing" value="freemium" {% if 'freemium' in request.args.getlist('pricing') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">Freemium</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="pricing" value="subscription" {% if 'subscription' in request.args.getlist('pricing') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">Subscription</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="pricing" value="one-time" {% if 'one-time' in request.args.getlist('pricing') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">One-time License</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Deployment Filter -->
+                    <fieldset class="filter-group">
+                        <legend class="filter-group-title">
+                            <button type="button" class="filter-toggle" aria-expanded="true">
+                                Deployment
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </legend>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" name="deployment" value="cloud" {% if 'cloud' in request.args.getlist('deployment') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">Cloud-Based</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" name="deployment" value="on-premise" {% if 'on-premise' in request.args.getlist('deployment') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">On-Premise</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Rating Filter -->
+                    <fieldset class="filter-group">
+                        <legend class="filter-group-title">
+                            <button type="button" class="filter-toggle" aria-expanded="true">
+                                Minimum Rating
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </legend>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="radio" name="rating" value="4" {% if request.args.get('rating') == '4' %}checked{% endif %}>
+                                <span class="filter-radio"></span>
+                                <span class="filter-label">
+                                    <span class="stars stars-sm" aria-hidden="true">
+                                        <i class="fas fa-star star-filled"></i><i class="fas fa-star star-filled"></i><i class="fas fa-star star-filled"></i><i class="fas fa-star star-filled"></i><i class="fas fa-star star-empty"></i>
+                                    </span>
+                                    4+ Stars
+                                </span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="radio" name="rating" value="3" {% if request.args.get('rating') == '3' %}checked{% endif %}>
+                                <span class="filter-radio"></span>
+                                <span class="filter-label">
+                                    <span class="stars stars-sm" aria-hidden="true">
+                                        <i class="fas fa-star star-filled"></i><i class="fas fa-star star-filled"></i><i class="fas fa-star star-filled"></i><i class="fas fa-star star-empty"></i><i class="fas fa-star star-empty"></i>
+                                    </span>
+                                    3+ Stars
+                                </span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="radio" name="rating" value="2" {% if request.args.get('rating') == '2' %}checked{% endif %}>
+                                <span class="filter-radio"></span>
+                                <span class="filter-label">
+                                    <span class="stars stars-sm" aria-hidden="true">
+                                        <i class="fas fa-star star-filled"></i><i class="fas fa-star star-filled"></i><i class="fas fa-star star-empty"></i><i class="fas fa-star star-empty"></i><i class="fas fa-star star-empty"></i>
+                                    </span>
+                                    2+ Stars
+                                </span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="radio" name="rating" value="" {% if not request.args.get('rating') %}checked{% endif %}>
+                                <span class="filter-radio"></span>
+                                <span class="filter-label">Any Rating</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <!-- Free Trial Filter -->
+                    <fieldset class="filter-group">
+                        <legend class="filter-group-title">
+                            <button type="button" class="filter-toggle" aria-expanded="true">
+                                Free Trial
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </legend>
+                        <div class="filter-options">
+                            <label class="filter-option">
+                                <input type="checkbox" name="free_trial" value="1" {% if request.args.get('free_trial') %}checked{% endif %}>
+                                <span class="filter-checkbox"></span>
+                                <span class="filter-label">Has Free Trial</span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary btn-block filter-apply-btn">Apply Filters</button>
+                    <a href="{{ url_for('search', q=query) }}" class="btn btn-outline btn-block filter-clear-btn">Clear All</a>
+                </form>
+            </aside>
+
+            <!-- Main Results -->
+            <div class="category-main">
+                <!-- Sort Bar -->
+                <div class="listing-toolbar">
+                    <span class="listing-count">
+                        Showing <strong>{{ products|length if products else '0' }}</strong> products
+                    </span>
+                    <div class="listing-sort">
+                        <label for="sort-select">Sort by:</label>
+                        <select id="sort-select" name="sort" onchange="updateSort(this.value)" aria-label="Sort products">
+                            <option value="relevance" {% if request.args.get('sort', 'relevance') == 'relevance' %}selected{% endif %}>Most Relevant</option>
+                            <option value="rating" {% if request.args.get('sort') == 'rating' %}selected{% endif %}>Highest Rated</option>
+                            <option value="reviews" {% if request.args.get('sort') == 'reviews' %}selected{% endif %}>Most Reviews</option>
+                            <option value="name" {% if request.args.get('sort') == 'name' %}selected{% endif %}>Alphabetical</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Product Cards -->
+                <div class="product-list" role="list">
+                    {% if products %}
+                        {% for product in products %}
+                        <article class="product-card" role="listitem" aria-label="{{ product.name }}">
+                            <div class="product-card-body">
+                                <div class="product-card-logo">
+                                    {% if product.logo %}
+                                    <img src="{{ product.logo }}" alt="{{ product.name }} logo" loading="lazy">
+                                    {% else %}
+                                    <div class="product-logo-placeholder product-logo-lg">
+                                        <span>{{ product.name[0] }}</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="product-card-content">
+                                    <div class="product-card-header">
+                                        <h3 class="product-card-name">
+                                            <a href="{{ url_for('product', slug=product.slug) }}">{{ product.name }}</a>
+                                        </h3>
+                                        <span class="product-card-vendor">by {{ product.vendor }}</span>
+                                    </div>
+                                    <div class="product-card-rating">
+                                        <div class="stars" aria-label="Rating: {{ product.avg_rating }} out of 5">
+                                            {% for i in range(5) %}
+                                            <i class="fas fa-star {% if i < product.avg_rating|round(0, 'floor')|int %}star-filled{% elif i < product.avg_rating %}star-half{% else %}star-empty{% endif %}" aria-hidden="true"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <span class="rating-number">{{ product.avg_rating|round(1) }}</span>
+                                        <a href="{{ url_for('product', slug=product.slug) }}#reviews" class="review-count-link">({{ product.review_count }} reviews)</a>
+                                    </div>
+                                    <p class="product-card-description">{{ product.short_description }}</p>
+                                    <div class="product-card-meta">
+                                        {% if product.pricing_model %}
+                                        <span class="product-meta-item">
+                                            <i class="fas fa-tag" aria-hidden="true"></i>
+                                            {{ product.pricing_model }}
+                                            {% if product.starting_price %} from ${{ product.starting_price }}/mo{% endif %}
+                                        </span>
+                                        {% endif %}
+                                        {% if product.has_free_trial %}
+                                        <span class="product-meta-badge badge-free-trial">
+                                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                                            Free Trial
+                                        </span>
+                                        {% endif %}
+                                        {% if product.category %}
+                                        <span class="product-meta-item">
+                                            <i class="fas fa-folder" aria-hidden="true"></i>
+                                            {{ product.category.name if product.category.name is defined else product.category }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="product-card-actions">
+                                    <a href="{{ url_for('product', slug=product.slug) }}" class="btn btn-primary">View Profile</a>
+                                </div>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    {% else %}
+                    <!-- No Results State -->
+                    <div class="empty-state search-empty-state">
+                        <i class="fas fa-search empty-state-icon" aria-hidden="true"></i>
+                        <h3>No products found for "{{ query }}"</h3>
+                        <p>Try different keywords or browse our categories to find what you need.</p>
+                        <div class="empty-state-suggestions">
+                            <h4>Suggestions:</h4>
+                            <ul>
+                                <li>Check your spelling</li>
+                                <li>Try more general keywords</li>
+                                <li>Try different keywords</li>
+                            </ul>
+                        </div>
+                        <a href="{{ url_for('categories') }}" class="btn btn-primary">Browse Categories</a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Pagination -->
+                {% if pagination and pagination.pages > 1 %}
+                <nav class="pagination" aria-label="Search products pagination">
+                    <ul class="pagination-list">
+                        {% if pagination.has_prev %}
+                        <li><a href="?q={{ query }}&page={{ pagination.page - 1 }}&sort={{ request.args.get('sort', 'relevance') }}" class="pagination-link pagination-prev"><i class="fas fa-chevron-left" aria-hidden="true"></i> Prev</a></li>
+                        {% endif %}
+                        {% for p in range(1, pagination.pages + 1) %}
+                            {% if p == pagination.page %}
+                            <li><span class="pagination-link pagination-current" aria-current="page">{{ p }}</span></li>
+                            {% elif p == 1 or p == pagination.pages or (p >= pagination.page - 2 and p <= pagination.page + 2) %}
+                            <li><a href="?q={{ query }}&page={{ p }}&sort={{ request.args.get('sort', 'relevance') }}" class="pagination-link">{{ p }}</a></li>
+                            {% elif p == pagination.page - 3 or p == pagination.page + 3 %}
+                            <li><span class="pagination-ellipsis" aria-hidden="true">&hellip;</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        {% if pagination.has_next %}
+                        <li><a href="?q={{ query }}&page={{ pagination.page + 1 }}&sort={{ request.args.get('sort', 'relevance') }}" class="pagination-link pagination-next">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <!-- No Query State -->
+        <div class="empty-state search-empty-state">
+            <i class="fas fa-search empty-state-icon" aria-hidden="true"></i>
+            <h3>Search for software</h3>
+            <p>Enter a product name, category, or keyword to find the right software for your business.</p>
+            <a href="{{ url_for('categories') }}" class="btn btn-primary">Browse Categories</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateSort(value) {
+    const url = new URL(window.location);
+    url.searchParams.set('sort', value);
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

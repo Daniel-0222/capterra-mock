@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Write a Review{% if product %} for {{ product.name }}{% endif %} - Capterra{% endblock %}
+{% block meta_description %}Share your experience and write a review{% if product %} for {{ product.name }}{% endif %} on Capterra.{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="container container-narrow">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                {% if product %}
+                <li><a href="{{ url_for('product', slug=product.slug) }}">{{ product.name }}</a></li>
+                {% endif %}
+                <li aria-current="page">Write a Review</li>
+            </ol>
+        </nav>
+
+        {% if current_user.is_authenticated %}
+        <!-- Review Form -->
+        <div class="review-form-wrapper">
+            <div class="review-form-header">
+                <h1 class="page-title">Write a Review</h1>
+                {% if product %}
+                <div class="review-form-product">
+                    <div class="review-form-product-info">
+                        <div class="product-logo-placeholder product-logo-md">
+                            <span>{{ product.name[0] }}</span>
+                        </div>
+                        <div>
+                            <h2 class="review-form-product-name">{{ product.name }}</h2>
+                            <p class="review-form-product-vendor">by {{ product.vendor }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <form action="{{ url_for('write_review', product_slug=product.slug) if product else '#' }}" method="POST" class="review-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+
+                <!-- Star Rating -->
+                <div class="form-group">
+                    <label class="form-label form-label-required" id="rating-label">Overall Rating</label>
+                    <div class="star-rating-selector" role="radiogroup" aria-labelledby="rating-label">
+                        {% for i in range(5, 0, -1) %}
+                        <input type="radio" name="rating" value="{{ i }}" id="star-{{ i }}" class="star-input" {% if i == 5 %}required{% endif %} aria-label="{{ i }} star{{ 's' if i > 1 else '' }}">
+                        <label for="star-{{ i }}" class="star-label" title="{{ i }} star{{ 's' if i > 1 else '' }}">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <span class="rating-instruction">Click to rate</span>
+                </div>
+
+                <!-- Review Title -->
+                <div class="form-group">
+                    <label for="review-title" class="form-label form-label-required">Review Title</label>
+                    <input
+                        type="text"
+                        id="review-title"
+                        name="title"
+                        class="form-input"
+                        placeholder="Summarize your experience in one sentence"
+                        required
+                        maxlength="150"
+                        aria-describedby="title-hint"
+                    >
+                    <span class="form-hint" id="title-hint">A brief summary of your overall experience (max 150 characters)</span>
+                </div>
+
+                <!-- Pros -->
+                <div class="form-group">
+                    <label for="review-pros" class="form-label form-label-required">Pros</label>
+                    <textarea
+                        id="review-pros"
+                        name="pros"
+                        class="form-textarea"
+                        rows="4"
+                        placeholder="What do you like best about this product?"
+                        required
+                        aria-describedby="pros-hint"
+                    ></textarea>
+                    <span class="form-hint" id="pros-hint">Share the things you like most about the product</span>
+                </div>
+
+                <!-- Cons -->
+                <div class="form-group">
+                    <label for="review-cons" class="form-label form-label-required">Cons</label>
+                    <textarea
+                        id="review-cons"
+                        name="cons"
+                        class="form-textarea"
+                        rows="4"
+                        placeholder="What do you dislike about this product?"
+                        required
+                        aria-describedby="cons-hint"
+                    ></textarea>
+                    <span class="form-hint" id="cons-hint">Share what could be improved or what you dislike</span>
+                </div>
+
+                <!-- Full Review Body -->
+                <div class="form-group">
+                    <label for="review-body" class="form-label">Full Review</label>
+                    <textarea
+                        id="review-body"
+                        name="body"
+                        class="form-textarea"
+                        rows="6"
+                        placeholder="Share more details about your experience with this product..."
+                        aria-describedby="body-hint"
+                    ></textarea>
+                    <span class="form-hint" id="body-hint">Optional: Provide additional details about your experience</span>
+                </div>
+
+                <!-- Usage Duration -->
+                <div class="form-group">
+                    <label for="review-usage" class="form-label form-label-required">How long have you used this product?</label>
+                    <select id="review-usage" name="usage_duration" class="form-select" required>
+                        <option value="" disabled selected>Select duration</option>
+                        <option value="less-than-6-months">Less than 6 months</option>
+                        <option value="6-12-months">6-12 months</option>
+                        <option value="1-2-years">1-2 years</option>
+                        <option value="2-plus-years">More than 2 years</option>
+                    </select>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">Submit Review</button>
+                    <p class="form-disclaimer">
+                        <i class="fas fa-info-circle" aria-hidden="true"></i>
+                        By submitting this review, you confirm that it is your genuine opinion and that you have no conflict of interest with the product vendor.
+                    </p>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <!-- Login Required Message -->
+        <div class="auth-required-card">
+            <div class="auth-required-icon">
+                <i class="fas fa-lock" aria-hidden="true"></i>
+            </div>
+            <h1 class="auth-required-title">Login Required</h1>
+            <p class="auth-required-text">You need to be logged in to write a review. Please log in or create an account to share your experience.</p>
+            <div class="auth-required-actions">
+                <a href="{{ url_for('login', next=request.url) }}" class="btn btn-primary btn-lg">Log In</a>
+                <a href="{{ url_for('register') }}" class="btn btn-outline btn-lg">Create Account</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Star rating interaction
+document.querySelectorAll('.star-label').forEach(label => {
+    label.addEventListener('click', function() {
+        const instruction = document.querySelector('.rating-instruction');
+        const rating = this.previousElementSibling.value;
+        const labels = ['', 'Poor', 'Fair', 'Average', 'Good', 'Excellent'];
+        if (instruction) {
+            instruction.textContent = labels[rating] + ' (' + rating + '/5)';
+            instruction.classList.add('rating-selected');
+        }
+    });
+});
+</script>
+{% endblock %}

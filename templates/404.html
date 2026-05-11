@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Capterra{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="container" style="text-align: center; padding: 80px 20px;">
+        <div class="empty-state">
+            <i class="fas fa-search empty-state-icon" aria-hidden="true" style="font-size: 4rem; color: #ccc;"></i>
+            <h1>404 - Page Not Found</h1>
+            <p>The page you are looking for does not exist or has been moved.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top: 20px;">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

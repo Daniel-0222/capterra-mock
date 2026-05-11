@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name if product else 'Product' }} Reviews & Pricing - Capterra{% endblock %}
+{% block meta_description %}Read {{ product.name if product else '' }} reviews from verified users. Learn about pricing, features, and alternatives.{% endblock %}
+
+{% block content %}
+<div class="page-section product-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                {% if product and product.category %}
+                <li><a href="{{ url_for('category', slug=product.category.slug) }}">{{ product.category.name }}</a></li>
+                {% endif %}
+                <li aria-current="page">{{ product.name if product else 'Product' }}</li>
+            </ol>
+        </nav>
+
+        <!-- Product Header -->
+        <header class="product-header">
+            <div class="product-header-left">
+                <div class="product-header-logo">
+                    {% if product and product.logo %}
+                    <img src="{{ product.logo }}" alt="{{ product.name }} logo">
+                    {% else %}
+                    <div class="product-logo-placeholder product-logo-xl">
+                        <span>{{ product.name[0] if product else 'P' }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="product-header-info">
+                    <h1 class="product-header-name">{{ product.name if product else 'Product Name' }}</h1>
+                    <p class="product-header-vendor">by <strong>{{ product.vendor if product else 'Vendor' }}</strong></p>
+                    <div class="product-header-rating">
+                        <div class="stars stars-lg" aria-label="Overall rating: {{ product.avg_rating if product else '0' }} out of 5">
+                            {% for i in range(5) %}
+                            <i class="fas fa-star {% if product and i < product.avg_rating|round(0, 'floor')|int %}star-filled{% elif product and i < product.avg_rating %}star-half{% else %}star-empty{% endif %}" aria-hidden="true"></i>
+                            {% endfor %}
+                        </div>
+                        <span class="product-header-rating-number">{{ product.avg_rating|round(1) if product else '0.0' }}</span>
+                        <span class="product-header-review-count">({{ product.review_count if product else '0' }} reviews)</span>
+                    </div>
+                </div>
+            </div>
+            <div class="product-header-actions">
+                <a href="{{ url_for('write_review', product_slug=product.slug) if product else '#' }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-pen" aria-hidden="true"></i> Write a Review
+                </a>
+                {% if product and product.website %}
+                <a href="{{ product.website }}" class="btn btn-outline btn-lg" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> Visit Website
+                </a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Product Tabs Navigation -->
+        <nav class="product-tabs" aria-label="Product information tabs">
+            <ul class="product-tabs-list" role="tablist">
+                <li role="presentation">
+                    <a href="#overview" role="tab" aria-selected="true" class="product-tab active" data-tab="overview">Overview</a>
+                </li>
+                <li role="presentation">
+                    <a href="#features" role="tab" aria-selected="false" class="product-tab" data-tab="features">Features</a>
+                </li>
+                <li role="presentation">
+                    <a href="#pricing" role="tab" aria-selected="false" class="product-tab" data-tab="pricing">Pricing</a>
+                </li>
+                <li role="presentation">
+                    <a href="#reviews" role="tab" aria-selected="false" class="product-tab" data-tab="reviews">Reviews ({{ product.review_count if product else '0' }})</a>
+                </li>
+                <li role="presentation">
+                    <a href="#alternatives" role="tab" aria-selected="false" class="product-tab" data-tab="alternatives">Alternatives</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Tab Content -->
+        <div class="product-tab-content">
+            <!-- Overview Tab -->
+            <section id="overview" class="product-tab-panel active" role="tabpanel" aria-labelledby="overview-tab">
+                <div class="product-overview-layout">
+                    <div class="product-overview-main">
+                        <h2 class="product-section-title">About {{ product.name if product else 'this product' }}</h2>
+                        <div class="product-description">
+                            {{ product.description|safe if product and product.description else '<p>No description available.</p>' }}
+                        </div>
+
+                        <!-- Screenshots Carousel -->
+                        {% if product and product.screenshots %}
+                        <div class="product-screenshots" aria-label="Product screenshots">
+                            <h3 class="product-subsection-title">Screenshots</h3>
+                            <div class="screenshots-carousel">
+                                <button class="carousel-btn carousel-prev" aria-label="Previous screenshot">
+                                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                                </button>
+                                <div class="carousel-track">
+                                    {% for screenshot in product.screenshots %}
+                                    <div class="carousel-slide">
+                                        <img src="{{ screenshot.url }}" alt="{{ screenshot.caption if screenshot.caption else product.name + ' screenshot ' + loop.index|string }}" loading="lazy">
+                                        {% if screenshot.caption %}
+                                        <p class="carousel-caption">{{ screenshot.caption }}</p>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <button class="carousel-btn carousel-next" aria-label="Next screenshot">
+                                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <div class="carousel-dots" aria-hidden="true">
+                                {% for screenshot in product.screenshots %}
+                                <button class="carousel-dot {% if loop.first %}active{% endif %}" aria-label="Go to screenshot {{ loop.index }}"></button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Overview Sidebar -->
+                    <aside class="product-overview-sidebar">
+                        <div class="product-info-card">
+                            <h3 class="product-info-card-title">Product Details</h3>
+                            <dl class="product-info-list">
+                                <div class="product-info-item">
+                                    <dt><i class="fas fa-cloud" aria-hidden="true"></i> Deployment</dt>
+                                    <dd>{{ product.deployment if product and product.deployment else 'Cloud-Based' }}</dd>
+                                </div>
+                                <div class="product-info-item">
+                                    <dt><i class="fas fa-tag" aria-hidden="true"></i> Pricing Model</dt>
+                                    <dd>{{ product.pricing_model if product and product.pricing_model else 'Subscription' }}</dd>
+                                </div>
+                                {% if product and product.starting_price %}
+                                <div class="product-info-item">
+                                    <dt><i class="fas fa-dollar-sign" aria-hidden="true"></i> Starting Price</dt>
+                                    <dd>${{ product.starting_price }}/month</dd>
+                                </div>
+                                {% endif %}
+                                <div class="product-info-item">
+                                    <dt><i class="fas fa-flask" aria-hidden="true"></i> Free Trial</dt>
+                                    <dd>
+                                        {% if product and product.has_free_trial %}
+                                        <span class="badge-yes"><i class="fas fa-check" aria-hidden="true"></i> Yes</span>
+                                        {% else %}
+                                        <span class="badge-no"><i class="fas fa-times" aria-hidden="true"></i> No</span>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                                {% if product and product.platforms %}
+                                <div class="product-info-item">
+                                    <dt><i class="fas fa-desktop" aria-hidden="true"></i> Platforms</dt>
+                                    <dd>{{ product.platforms|join(', ') }}</dd>
+                                </div>
+                                {% endif %}
+                            </dl>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Features Tab -->
+            <section id="features" class="product-tab-panel" role="tabpanel" aria-labelledby="features-tab">
+                <h2 class="product-section-title">{{ product.name if product else 'Product' }} Features</h2>
+                {% if product and product.features %}
+                <div class="features-grid">
+                    {% for feature_group in product.features %}
+                    <div class="feature-category">
+                        <h3 class="feature-category-title">{{ feature_group.category }}</h3>
+                        <ul class="feature-list">
+                            {% for feature in feature_group.items %}
+                            <li class="feature-item">
+                                <i class="fas fa-check-circle feature-check" aria-hidden="true"></i>
+                                <span>{{ feature }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="features-grid">
+                    <div class="feature-category">
+                        <h3 class="feature-category-title">Core Features</h3>
+                        <ul class="feature-list">
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Dashboard & Reporting</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>User Management</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>API Access</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Mobile App</span></li>
+                        </ul>
+                    </div>
+                    <div class="feature-category">
+                        <h3 class="feature-category-title">Integrations</h3>
+                        <ul class="feature-list">
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Third-party Integrations</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Data Import/Export</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Webhooks</span></li>
+                        </ul>
+                    </div>
+                    <div class="feature-category">
+                        <h3 class="feature-category-title">Support</h3>
+                        <ul class="feature-list">
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>24/7 Support</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Knowledge Base</span></li>
+                            <li class="feature-item"><i class="fas fa-check-circle feature-check" aria-hidden="true"></i><span>Live Chat</span></li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- Pricing Tab -->
+            <section id="pricing" class="product-tab-panel" role="tabpanel" aria-labelledby="pricing-tab">
+                <h2 class="product-section-title">{{ product.name if product else 'Product' }} Pricing</h2>
+                <div class="pricing-overview">
+                    <div class="pricing-summary-card">
+                        <div class="pricing-summary-item">
+                            <span class="pricing-label">Pricing Model</span>
+                            <span class="pricing-value">{{ product.pricing_model if product and product.pricing_model else 'Subscription' }}</span>
+                        </div>
+                        {% if product and product.starting_price %}
+                        <div class="pricing-summary-item">
+                            <span class="pricing-label">Starting Price</span>
+                            <span class="pricing-value pricing-value-highlight">${{ product.starting_price }}/month</span>
+                        </div>
+                        {% endif %}
+                        <div class="pricing-summary-item">
+                            <span class="pricing-label">Free Trial</span>
+                            <span class="pricing-value">{{ 'Available' if product and product.has_free_trial else 'Not Available' }}</span>
+                        </div>
+                    </div>
+
+                    {% if product and product.plans %}
+                    <div class="pricing-plans">
+                        <h3 class="product-subsection-title">Available Plans</h3>
+                        <div class="pricing-plans-grid">
+                            {% for plan in product.plans %}
+                            <div class="pricing-plan-card {% if plan.popular %}pricing-plan-popular{% endif %}">
+                                {% if plan.popular %}
+                                <div class="pricing-plan-badge">Most Popular</div>
+                                {% endif %}
+                                <h4 class="pricing-plan-name">{{ plan.name }}</h4>
+                                <div class="pricing-plan-price">
+                                    {% if plan.price == 0 %}
+                                    <span class="pricing-plan-amount">Free</span>
+                                    {% else %}
+                                    <span class="pricing-plan-currency">$</span>
+                                    <span class="pricing-plan-amount">{{ plan.price }}</span>
+                                    <span class="pricing-plan-period">/mo</span>
+                                    {% endif %}
+                                </div>
+                                <p class="pricing-plan-description">{{ plan.description }}</p>
+                                <ul class="pricing-plan-features">
+                                    {% for feature in plan.features %}
+                                    <li><i class="fas fa-check" aria-hidden="true"></i> {{ feature }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- Reviews Tab -->
+            <section id="reviews" class="product-tab-panel" role="tabpanel" aria-labelledby="reviews-tab">
+                <div class="reviews-layout">
+                    <div class="reviews-main">
+                        <div class="reviews-header">
+                            <h2 class="product-section-title">User Reviews</h2>
+                            <div class="reviews-sort">
+                                <label for="reviews-sort-select">Sort by:</label>
+                                <select id="reviews-sort-select" aria-label="Sort reviews">
+                                    <option value="recent">Most Recent</option>
+                                    <option value="highest">Highest Rating</option>
+                                    <option value="lowest">Lowest Rating</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Rating Breakdown -->
+                        <div class="rating-breakdown" aria-label="Rating distribution">
+                            <div class="rating-breakdown-summary">
+                                <div class="rating-breakdown-overall">
+                                    <span class="rating-breakdown-number">{{ product.avg_rating|round(1) if product else '0.0' }}</span>
+                                    <div class="stars" aria-hidden="true">
+                                        {% for i in range(5) %}
+                                        <i class="fas fa-star {% if product and i < product.avg_rating|round(0, 'floor')|int %}star-filled{% else %}star-empty{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="rating-breakdown-total">Based on {{ product.review_count if product else '0' }} reviews</span>
+                                </div>
+                            </div>
+                            <div class="rating-breakdown-bars">
+                                {% set rating_dist = product.rating_distribution if product and product.rating_distribution else {'5': 60, '4': 25, '3': 10, '2': 3, '1': 2} %}
+                                {% for star in range(5, 0, -1) %}
+                                <div class="rating-bar-row">
+                                    <span class="rating-bar-label">{{ star }} <i class="fas fa-star" aria-hidden="true"></i></span>
+                                    <div class="rating-bar-track" role="progressbar" aria-valuenow="{{ rating_dist[star|string] if rating_dist[star|string] is defined else 0 }}" aria-valuemin="0" aria-valuemax="100">
+                                        <div class="rating-bar-fill" style="width: {{ rating_dist[star|string] if rating_dist[star|string] is defined else 0 }}%"></div>
+                                    </div>
+                                    <span class="rating-bar-count">{{ rating_dist[star|string] if rating_dist[star|string] is defined else 0 }}%</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Individual Reviews -->
+                        <div class="reviews-list">
+                            {% if reviews %}
+                                {% for review in reviews %}
+                                <article class="review-card" aria-label="Review by {{ review.user_name }}">
+                                    <div class="review-card-header">
+                                        <div class="review-card-user">
+                                            <div class="review-card-avatar">
+                                                <i class="fas fa-user-circle" aria-hidden="true"></i>
+                                            </div>
+                                            <div class="review-card-user-info">
+                                                <span class="review-card-username">{{ review.user_name }}</span>
+                                                <span class="review-card-date">{{ review.created_at.strftime('%B %d, %Y') if review.created_at else '' }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="review-card-stars">
+                                            <div class="stars" aria-label="Rating: {{ review.rating }} out of 5">
+                                                {% for i in range(5) %}
+                                                <i class="fas fa-star {% if i < review.rating %}star-filled{% else %}star-empty{% endif %}" aria-hidden="true"></i>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <h3 class="review-card-title">{{ review.title }}</h3>
+
+                                    {% if review.pros %}
+                                    <div class="review-card-section review-pros">
+                                        <h4 class="review-card-section-label"><i class="fas fa-plus-circle" aria-hidden="true"></i> Pros</h4>
+                                        <p>{{ review.pros }}</p>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if review.cons %}
+                                    <div class="review-card-section review-cons">
+                                        <h4 class="review-card-section-label"><i class="fas fa-minus-circle" aria-hidden="true"></i> Cons</h4>
+                                        <p>{{ review.cons }}</p>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if review.body %}
+                                    <div class="review-card-body">
+                                        <p>{{ review.body }}</p>
+                                    </div>
+                                    {% endif %}
+
+                                    {% if review.usage_duration %}
+                                    <div class="review-card-usage">
+                                        <i class="fas fa-clock" aria-hidden="true"></i>
+                                        Used for: {{ review.usage_duration }}
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="review-card-footer">
+                                        <button class="review-helpful-btn" aria-label="Mark review as helpful">
+                                            <i class="fas fa-thumbs-up" aria-hidden="true"></i>
+                                            Helpful ({{ review.helpful_count|default(0) }})
+                                        </button>
+                                    </div>
+                                </article>
+                                {% endfor %}
+                            {% else %}
+                            <div class="empty-state">
+                                <i class="fas fa-comment-slash empty-state-icon" aria-hidden="true"></i>
+                                <h3>No reviews yet</h3>
+                                <p>Be the first to <a href="{{ url_for('write_review', product_slug=product.slug) if product else '#' }}">write a review</a> for this product.</p>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Reviews Pagination -->
+                        {% if review_pagination and review_pagination.pages > 1 %}
+                        <nav class="pagination" aria-label="Reviews pagination">
+                            <ul class="pagination-list">
+                                {% if review_pagination.has_prev %}
+                                <li><a href="?page={{ review_pagination.page - 1 }}#reviews" class="pagination-link pagination-prev"><i class="fas fa-chevron-left" aria-hidden="true"></i> Prev</a></li>
+                                {% endif %}
+                                {% for p in range(1, review_pagination.pages + 1) %}
+                                <li>
+                                    {% if p == review_pagination.page %}
+                                    <span class="pagination-link pagination-current" aria-current="page">{{ p }}</span>
+                                    {% else %}
+                                    <a href="?page={{ p }}#reviews" class="pagination-link">{{ p }}</a>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                                {% if review_pagination.has_next %}
+                                <li><a href="?page={{ review_pagination.page + 1 }}#reviews" class="pagination-link pagination-next">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a></li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                        {% endif %}
+                    </div>
+                </div>
+            </section>
+
+            <!-- Alternatives Tab -->
+            <section id="alternatives" class="product-tab-panel" role="tabpanel" aria-labelledby="alternatives-tab">
+                <h2 class="product-section-title">Alternatives to {{ product.name if product else 'this product' }}</h2>
+                <div class="alternatives-grid">
+                    {% if alternatives %}
+                        {% for alt in alternatives %}
+                        <article class="alternative-card" aria-label="{{ alt.name }}">
+                            <div class="alternative-card-logo">
+                                {% if alt.logo %}
+                                <img src="{{ alt.logo }}" alt="{{ alt.name }} logo" loading="lazy">
+                                {% else %}
+                                <div class="product-logo-placeholder">
+                                    <span>{{ alt.name[0] }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <h3 class="alternative-card-name">
+                                <a href="{{ url_for('product', slug=alt.slug) }}">{{ alt.name }}</a>
+                            </h3>
+                            <p class="alternative-card-vendor">by {{ alt.vendor }}</p>
+                            <div class="alternative-card-rating">
+                                <div class="stars stars-sm" aria-label="Rating: {{ alt.avg_rating }} out of 5">
+                                    {% for i in range(5) %}
+                                    <i class="fas fa-star {% if i < alt.avg_rating|round(0, 'floor')|int %}star-filled{% else %}star-empty{% endif %}" aria-hidden="true"></i>
+                                    {% endfor %}
+                                </div>
+                                <span class="rating-text">{{ alt.avg_rating|round(1) }} ({{ alt.review_count }} reviews)</span>
+                            </div>
+                            <a href="{{ url_for('product', slug=alt.slug) }}" class="btn btn-outline btn-sm">View Profile</a>
+                        </article>
+                        {% endfor %}
+                    {% else %}
+                    <p class="no-alternatives-msg">No alternatives found for this product.</p>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Tab switching
+document.querySelectorAll('.product-tab').forEach(tab => {
+    tab.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('data-tab');
+
+        // Update tab states
+        document.querySelectorAll('.product-tab').forEach(t => {
+            t.classList.remove('active');
+            t.setAttribute('aria-selected', 'false');
+        });
+        this.classList.add('active');
+        this.setAttribute('aria-selected', 'true');
+
+        // Update panel states
+        document.querySelectorAll('.product-tab-panel').forEach(panel => {
+            panel.classList.remove('active');
+        });
+        document.getElementById(targetId).classList.add('active');
+
+        // Update URL hash
+        history.replaceState(null, null, '#' + targetId);
+    });
+});
+
+// Handle direct hash links
+if (window.location.hash) {
+    const targetTab = document.querySelector(`[data-tab="${window.location.hash.substring(1)}"]`);
+    if (targetTab) targetTab.click();
+}
+</script>
+{% endblock %}

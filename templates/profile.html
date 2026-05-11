@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Capterra{% endblock %}
+{% block meta_description %}Manage your Capterra profile and reviews.{% endblock %}
+
+{% block content %}
+<div class="page-section">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li aria-current="page">My Profile</li>
+            </ol>
+        </nav>
+
+        <div class="profile-layout">
+            <!-- Profile Sidebar -->
+            <aside class="profile-sidebar">
+                <div class="profile-card">
+                    <div class="profile-avatar">
+                        <i class="fas fa-user-circle" aria-hidden="true"></i>
+                    </div>
+                    <h1 class="profile-name">{{ current_user.name if current_user else 'User' }}</h1>
+                    <p class="profile-email">{{ current_user.email if current_user else '' }}</p>
+                    <div class="profile-meta">
+                        <div class="profile-meta-item">
+                            <i class="fas fa-calendar" aria-hidden="true"></i>
+                            <span>Member since {{ current_user.created_at.strftime('%B %Y') if current_user and current_user.created_at else 'N/A' }}</span>
+                        </div>
+                        <div class="profile-meta-item">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <span>{{ reviews|length if reviews else '0' }} reviews written</span>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="profile-nav" aria-label="Profile navigation">
+                    <ul>
+                        <li><a href="#profile-info" class="profile-nav-link active"><i class="fas fa-user" aria-hidden="true"></i> Profile Info</a></li>
+                        <li><a href="#my-reviews" class="profile-nav-link"><i class="fas fa-star" aria-hidden="true"></i> My Reviews</a></li>
+                        <li><a href="{{ url_for('logout') }}" class="profile-nav-link profile-nav-logout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log Out</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Profile Main Content -->
+            <div class="profile-main">
+                <!-- Profile Info Section -->
+                <section id="profile-info" class="profile-section" aria-labelledby="profile-info-heading">
+                    <h2 id="profile-info-heading" class="profile-section-title">Profile Information</h2>
+                    <div class="profile-info-card">
+                        <dl class="profile-info-list">
+                            <div class="profile-info-row">
+                                <dt>Full Name</dt>
+                                <dd>{{ current_user.name if current_user else 'N/A' }}</dd>
+                            </div>
+                            <div class="profile-info-row">
+                                <dt>Email Address</dt>
+                                <dd>{{ current_user.email if current_user else 'N/A' }}</dd>
+                            </div>
+                            <div class="profile-info-row">
+                                <dt>Member Since</dt>
+                                <dd>{{ current_user.created_at.strftime('%B %d, %Y') if current_user and current_user.created_at else 'N/A' }}</dd>
+                            </div>
+                            <div class="profile-info-row">
+                                <dt>Reviews Written</dt>
+                                <dd>{{ reviews|length if reviews else '0' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+
+                <!-- My Reviews Section -->
+                <section id="my-reviews" class="profile-section" aria-labelledby="my-reviews-heading">
+                    <div class="profile-section-header">
+                        <h2 id="my-reviews-heading" class="profile-section-title">My Reviews</h2>
+                        <a href="{{ url_for('write_review_select') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-pen" aria-hidden="true"></i> Write a Review
+                        </a>
+                    </div>
+
+                    {% if reviews %}
+                    <div class="profile-reviews-list">
+                        {% for review in reviews %}
+                        <article class="profile-review-card" aria-label="Review for {{ review.product.name if review.product else 'Product' }}">
+                            <div class="profile-review-header">
+                                <div class="profile-review-product">
+                                    <div class="product-logo-placeholder product-logo-sm">
+                                        <span>{{ review.product.name[0] if review.product else 'P' }}</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="profile-review-product-name">
+                                            <a href="{{ url_for('product', slug=review.product.slug) if review.product else '#' }}">{{ review.product.name if review.product else 'Product' }}</a>
+                                        </h3>
+                                        <span class="profile-review-date">
+                                            <i class="fas fa-calendar" aria-hidden="true"></i>
+                                            {{ review.created_at.strftime('%B %d, %Y') if review.created_at else '' }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="profile-review-rating">
+                                    <div class="stars stars-sm" aria-label="Rating: {{ review.rating }} out of 5">
+                                        {% for i in range(5) %}
+                                        <i class="fas fa-star {% if i < review.rating %}star-filled{% else %}star-empty{% endif %}" aria-hidden="true"></i>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <h4 class="profile-review-title">{{ review.title }}</h4>
+                            {% if review.body %}
+                            <p class="profile-review-excerpt">{{ review.body[:200] }}{% if review.body|length > 200 %}...{% endif %}</p>
+                            {% endif %}
+                            <div class="profile-review-actions">
+                                <a href="{{ url_for('edit_review', review_id=review.id) if review.id else '#' }}" class="btn btn-outline btn-sm">
+                                    <i class="fas fa-edit" aria-hidden="true"></i> Edit
+                                </a>
+                                <form action="{{ url_for('delete_review', review_id=review.id) if review.id else '#' }}" method="POST" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this review?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token is defined else '' }}">
+                                    <button type="submit" class="btn btn-danger-outline btn-sm">
+                                        <i class="fas fa-trash" aria-hidden="true"></i> Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="empty-state profile-empty-reviews">
+                        <i class="fas fa-comment-slash empty-state-icon" aria-hidden="true"></i>
+                        <h3>No reviews yet</h3>
+                        <p>You haven't written any reviews yet. Share your experience with software you've used!</p>
+                        <a href="{{ url_for('write_review_select') }}" class="btn btn-primary">Write Your First Review</a>
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Profile section navigation highlighting
+document.querySelectorAll('.profile-nav-link').forEach(link => {
+    link.addEventListener('click', function() {
+        document.querySelectorAll('.profile-nav-link').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+// Highlight section based on hash
+if (window.location.hash === '#my-reviews') {
+    document.querySelector('[href="#my-reviews"]').classList.add('active');
+    document.querySelector('[href="#profile-info"]').classList.remove('active');
+}
+</script>
+{% endblock %}

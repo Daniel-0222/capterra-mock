@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Software Categories - Capterra{% endblock %}
+{% block meta_description %}Browse all software categories on Capterra. Find and compare software solutions by category.{% endblock %}
+
+{% block content %}
+<section class="page-section" aria-labelledby="categories-page-heading">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                <li aria-current="page">All Categories</li>
+            </ol>
+        </nav>
+
+        <div class="page-header">
+            <h1 id="categories-page-heading" class="page-title">Browse All Software Categories</h1>
+            <p class="page-subtitle">Explore {{ categories|length if categories else '800+' }} software categories to find the perfect solution for your business.</p>
+        </div>
+
+        <!-- Alphabetical Navigation -->
+        <div class="alpha-nav" aria-label="Alphabetical navigation">
+            {% set alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' %}
+            {% for letter in alphabet %}
+            <a href="#cat-{{ letter }}" class="alpha-nav-link">{{ letter }}</a>
+            {% endfor %}
+        </div>
+
+        <!-- Categories Grid (Alphabetically Organized) -->
+        <div class="categories-alpha-list">
+            {% if categories %}
+                {% set ns = namespace(current_letter='') %}
+                {% for cat in categories|sort(attribute='name') %}
+                    {% set first_letter = cat.name[0]|upper %}
+                    {% if first_letter != ns.current_letter %}
+                        {% if ns.current_letter != '' %}
+                        </div><!-- close prev group grid -->
+                        </div><!-- close prev group -->
+                        {% endif %}
+                        {% set ns.current_letter = first_letter %}
+                        <div class="category-alpha-group" id="cat-{{ first_letter }}">
+                            <h2 class="category-alpha-letter">{{ first_letter }}</h2>
+                            <div class="category-alpha-grid">
+                    {% endif %}
+                    <a href="{{ url_for('category', slug=cat.slug) }}" class="category-alpha-card">
+                        <div class="category-alpha-card-icon">
+                            <i class="fas {{ cat.icon if cat.icon else 'fa-laptop' }}" aria-hidden="true"></i>
+                        </div>
+                        <div class="category-alpha-card-info">
+                            <h3 class="category-alpha-card-name">{{ cat.name }}</h3>
+                            <span class="category-alpha-card-count">{{ cat.product_count }} products</span>
+                        </div>
+                    </a>
+                    {% if loop.last %}
+                        </div><!-- close last group grid -->
+                        </div><!-- close last group -->
+                    {% endif %}
+                {% endfor %}
+            {% else %}
+                {% set default_alpha_categories = {
+                    'A': [
+                        {'name': 'Accounting Software', 'icon': 'fa-calculator', 'count': 634},
+                        {'name': 'Applicant Tracking', 'icon': 'fa-user-tie', 'count': 245},
+                        {'name': 'Asset Management', 'icon': 'fa-boxes', 'count': 189}
+                    ],
+                    'B': [
+                        {'name': 'BI & Analytics', 'icon': 'fa-chart-bar', 'count': 221},
+                        {'name': 'Billing & Invoicing', 'icon': 'fa-file-invoice-dollar', 'count': 312},
+                        {'name': 'Bug Tracking', 'icon': 'fa-bug', 'count': 156}
+                    ],
+                    'C': [
+                        {'name': 'CRM Software', 'icon': 'fa-users', 'count': 756},
+                        {'name': 'Construction Management', 'icon': 'fa-hard-hat', 'count': 198},
+                        {'name': 'Content Management', 'icon': 'fa-file-alt', 'count': 287},
+                        {'name': 'Cybersecurity', 'icon': 'fa-shield-alt', 'count': 298}
+                    ],
+                    'D': [
+                        {'name': 'Data Analytics', 'icon': 'fa-database', 'count': 176},
+                        {'name': 'Document Management', 'icon': 'fa-folder-open', 'count': 234}
+                    ],
+                    'E': [
+                        {'name': 'eCommerce', 'icon': 'fa-shopping-cart', 'count': 312},
+                        {'name': 'Email Marketing', 'icon': 'fa-envelope', 'count': 521},
+                        {'name': 'ERP Software', 'icon': 'fa-building', 'count': 378},
+                        {'name': 'Event Management', 'icon': 'fa-calendar-alt', 'count': 145}
+                    ],
+                    'G': [
+                        {'name': 'Graphic Design', 'icon': 'fa-paint-brush', 'count': 234}
+                    ],
+                    'H': [
+                        {'name': 'Help Desk Software', 'icon': 'fa-headset', 'count': 412},
+                        {'name': 'HR Software', 'icon': 'fa-id-badge', 'count': 489},
+                        {'name': 'Hotel Management', 'icon': 'fa-hotel', 'count': 123}
+                    ],
+                    'I': [
+                        {'name': 'Inventory Management', 'icon': 'fa-warehouse', 'count': 267},
+                        {'name': 'IT Management', 'icon': 'fa-server', 'count': 198}
+                    ],
+                    'L': [
+                        {'name': 'LMS', 'icon': 'fa-graduation-cap', 'count': 345},
+                        {'name': 'Live Chat', 'icon': 'fa-comments', 'count': 189}
+                    ],
+                    'M': [
+                        {'name': 'Marketing Automation', 'icon': 'fa-robot', 'count': 234},
+                        {'name': 'Medical Software', 'icon': 'fa-heartbeat', 'count': 187}
+                    ],
+                    'P': [
+                        {'name': 'Payroll Software', 'icon': 'fa-money-check-alt', 'count': 198},
+                        {'name': 'Point of Sale', 'icon': 'fa-cash-register', 'count': 212},
+                        {'name': 'Project Management', 'icon': 'fa-tasks', 'count': 842}
+                    ],
+                    'S': [
+                        {'name': 'Scheduling Software', 'icon': 'fa-clock', 'count': 289},
+                        {'name': 'Social Media Management', 'icon': 'fa-share-alt', 'count': 178},
+                        {'name': 'Survey Software', 'icon': 'fa-poll', 'count': 145}
+                    ],
+                    'T': [
+                        {'name': 'Time Tracking', 'icon': 'fa-stopwatch', 'count': 234}
+                    ],
+                    'V': [
+                        {'name': 'Video Conferencing', 'icon': 'fa-video', 'count': 267},
+                        {'name': 'VPN Software', 'icon': 'fa-lock', 'count': 89}
+                    ],
+                    'W': [
+                        {'name': 'Warehouse Management', 'icon': 'fa-warehouse', 'count': 134},
+                        {'name': 'Web Hosting', 'icon': 'fa-globe', 'count': 167}
+                    ]
+                } %}
+                {% for letter, cats in default_alpha_categories.items() %}
+                <div class="category-alpha-group" id="cat-{{ letter }}">
+                    <h2 class="category-alpha-letter">{{ letter }}</h2>
+                    <div class="category-alpha-grid">
+                        {% for cat in cats %}
+                        <a href="#" class="category-alpha-card">
+                            <div class="category-alpha-card-icon">
+                                <i class="fas {{ cat.icon }}" aria-hidden="true"></i>
+                            </div>
+                            <div class="category-alpha-card-info">
+                                <h3 class="category-alpha-card-name">{{ cat.name }}</h3>
+                                <span class="category-alpha-card-count">{{ cat.count }} products</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

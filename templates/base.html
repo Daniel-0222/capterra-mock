@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="{% block meta_description %}Capterra helps millions of people find the best software for their business.{% endblock %}">
+    <title>{% block title %}Capterra - Find the Right Software{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Skip Navigation for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header -->
+    <header class="site-header" role="banner">
+        <div class="header-top">
+            <div class="container header-top-inner">
+                <div class="header-logo">
+                    <a href="{{ url_for('index') }}" aria-label="Capterra Home">
+                        <span class="logo-cap">Cap</span><span class="logo-terra">terra</span>
+                    </a>
+                </div>
+
+                <div class="header-search">
+                    <form action="{{ url_for('search') }}" method="GET" role="search" aria-label="Search software">
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search search-icon" aria-hidden="true"></i>
+                            <input
+                                type="search"
+                                name="q"
+                                placeholder="Search software, categories..."
+                                aria-label="Search software and categories"
+                                value="{{ request.args.get('q', '') }}"
+                                autocomplete="off"
+                            >
+                            <button type="submit" class="search-btn">Search</button>
+                        </div>
+                    </form>
+                </div>
+
+                <nav class="header-nav" role="navigation" aria-label="Main navigation">
+                    <ul class="nav-list">
+                        <li class="nav-item">
+                            <a href="{{ url_for('categories') }}" class="nav-link">
+                                <i class="fas fa-th-large" aria-hidden="true"></i>
+                                Browse Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('write_review_select') }}" class="nav-link">
+                                <i class="fas fa-pen" aria-hidden="true"></i>
+                                Write a Review
+                            </a>
+                        </li>
+                        {% if current_user.is_authenticated %}
+                        <li class="nav-item nav-user-menu">
+                            <button class="nav-link user-menu-toggle" aria-expanded="false" aria-haspopup="true">
+                                <i class="fas fa-user-circle" aria-hidden="true"></i>
+                                {{ current_user.name }}
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </button>
+                            <ul class="user-dropdown" role="menu">
+                                <li role="menuitem"><a href="{{ url_for('profile') }}"><i class="fas fa-user" aria-hidden="true"></i> My Profile</a></li>
+                                <li role="menuitem"><a href="{{ url_for('profile') }}#my-reviews"><i class="fas fa-star" aria-hidden="true"></i> My Reviews</a></li>
+                                <li role="separator" class="dropdown-divider"></li>
+                                <li role="menuitem"><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Log Out</a></li>
+                            </ul>
+                        </li>
+                        {% else %}
+                        <li class="nav-item">
+                            <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('register') }}" class="nav-link btn-register">Register</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+
+                <button class="mobile-menu-toggle" aria-label="Toggle mobile menu" aria-expanded="false">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-messages" role="alert" aria-live="polite">
+        <div class="container">
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+                <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'error' %}fa-exclamation-circle{% elif category == 'warning' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}" aria-hidden="true"></i>
+                <span>{{ message }}</span>
+                <button class="flash-close" aria-label="Dismiss message" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main id="main-content" role="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-section footer-brand">
+                    <a href="{{ url_for('index') }}" class="footer-logo" aria-label="Capterra Home">
+                        <span class="logo-cap">Cap</span><span class="logo-terra">terra</span>
+                    </a>
+                    <p class="footer-tagline">Helping businesses find the right software since 1999.</p>
+                    <div class="footer-social" aria-label="Social media links">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-heading">Top Categories</h3>
+                    <ul class="footer-links">
+                        {% for cat in footer_categories[:8] if footer_categories is defined %}
+                        <li><a href="{{ url_for('category', slug=cat.slug) }}">{{ cat.name }}</a></li>
+                        {% else %}
+                        <li><a href="#">Project Management</a></li>
+                        <li><a href="#">CRM Software</a></li>
+                        <li><a href="#">Accounting Software</a></li>
+                        <li><a href="#">Email Marketing</a></li>
+                        <li><a href="#">HR Software</a></li>
+                        <li><a href="#">Help Desk Software</a></li>
+                        <li><a href="#">ERP Software</a></li>
+                        <li><a href="#">LMS Software</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-heading">Browse</h3>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('categories') }}">All Categories</a></li>
+                        <li><a href="{{ url_for('search') }}">Search Software</a></li>
+                        <li><a href="{{ url_for('write_review_select') }}">Write a Review</a></li>
+                        <li><a href="{{ url_for('compare') }}">Compare Software</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-heading">About</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">About Capterra</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Terms of Use</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3 class="footer-heading">Contact</h3>
+                    <ul class="footer-links footer-contact-info">
+                        <li>
+                            <i class="fas fa-envelope" aria-hidden="true"></i>
+                            <a href="mailto:info@capterra.com">info@capterra.com</a>
+                        </li>
+                        <li>
+                            <i class="fas fa-phone" aria-hidden="true"></i>
+                            <span>1-800-CAP-TERRA</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                            <span>Arlington, VA, USA</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; {{ now.year if now is defined else "2026" }} Capterra, Inc. All rights reserved.</p>
+                <p class="footer-disclaimer">Capterra is a free online service that helps organizations find the right software.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
